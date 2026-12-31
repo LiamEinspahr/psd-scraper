@@ -105,7 +105,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `sources/http.py`
   - Tests: `tests/sources/test_http.py` (uses `httpx.MockTransport` and a fake clock/sleep, no network): `test_sends_user_agent`, `test_waits_min_interval_per_host`, `test_different_hosts_not_delayed`, `test_retries_5xx_then_succeeds`, `test_retries_429`, `test_gives_up_after_max_attempts_raises_fetch_error`, `test_does_not_retry_404`, `test_logs_each_retry`
   - Done: those tests pass.
-- [ ] 4. **On-disk cache + conditional GET.**
+- [x] 4. **On-disk cache + conditional GET.**
+  - *Note:* added `test_cache_paths_stay_inside_root` (URL-derived paths can't escape the cache folder); a 304 returns `status_code=304` with the cached body.
   - Files: `sources/cache.py`, `sources/http.py`
   - Tests: `tests/sources/test_cache.py`: `test_stores_body_and_validators`, `test_sends_if_none_match_and_if_modified_since`, `test_304_returns_cached_body_from_cache_true`, `test_200_replaces_cache_entry`, `test_no_validators_no_conditional_headers`
   - Done: those tests pass.
