@@ -95,7 +95,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `tools/capture_dex_fixtures.py`, `tests/fixtures/dex/*`
   - Tests: none (data only)
   - Done: the 8 fixture files exist, each is under 50 KB, and `ruff check tools` is clean.
-- [ ] 2. **JS data parser** (object literals and `JSON.parse('...')`).
+- [x] 2. **JS data parser** (object literals and `JSON.parse('...')`).
+  - *Note:* strings are decoded with JS escape rules and re-encoded with `json.dumps`, so JS-only escapes (`\'`, `\x41`, `\v`) become valid JSON; trailing commas are dropped.
   - Files: `src/psd_scraper/sources/__init__.py`, `sources/jsdata.py`
   - Tests: `tests/sources/test_jsdata.py`: `test_quotes_bare_keys`, `test_numeric_keys`, `test_single_quoted_strings`, `test_escaped_quotes_inside_strings`, `test_colon_and_braces_inside_strings`, `test_nested_objects_and_arrays`, `test_skips_leading_comment_lines`, `test_json_parse_wrapper`, `test_json_parse_wrapper_unicode_and_quote_escapes`, `test_rejects_missing_exports_prefix`, `test_parses_items_fixture`, `test_parses_abilities_fixture`, `test_parses_typechart_fixture`, `test_parses_aliases_fixture`, `test_parses_teambuilder_fixture`
   - Done: `pytest tests/sources/test_jsdata.py` passes.
