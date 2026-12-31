@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python.exe -m pytest *)",
+      "Bash(.venv\\Scripts\\python.exe -m pytest *)",
+      "PowerShell(.venv/Scripts/python.exe -m pytest *)",
+      "PowerShell(.venv\\Scripts\\python.exe -m pytest *)",
+      "Bash(ruff *)",
+      "Bash(.venv/Scripts/ruff.exe *)",
+      "Bash(.venv\\Scripts\\ruff.exe *)",
+      "PowerShell(ruff *)",
+      "PowerShell(.venv/Scripts/ruff.exe *)",
+      "PowerShell(.venv\\Scripts\\ruff.exe *)",
+      "Bash(pip-audit *)",
+      "Bash(.venv/Scripts/pip-audit.exe *)",
+      "Bash(.venv\\Scripts\\pip-audit.exe *)",
+      "PowerShell(pip-audit *)",
+      "PowerShell(.venv/Scripts/pip-audit.exe *)",
+      "PowerShell(.venv\\Scripts\\pip-audit.exe *)",
+      "Bash(bandit *)",
+      "Bash(.venv/Scripts/bandit.exe *)",
+      "Bash(.venv\\Scripts\\bandit.exe *)",
+      "PowerShell(bandit *)",
+      "PowerShell(.venv/Scripts/bandit.exe *)",
+      "PowerShell(.venv\\Scripts\\bandit.exe *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git branch *)",
+      "Bash(git checkout -b *)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git branch *)",
+      "PowerShell(git checkout -b *)",
+      "Bash(pip list *)",
+      "Bash(pip show *)",
+      "PowerShell(pip list *)",
+      "PowerShell(pip show *)",
+      "WebFetch(domain:pokemonshowdown.com)",
+      "WebFetch(domain:replay.pokemonshowdown.com)",
+      "WebFetch(domain:play.pokemonshowdown.com)",
+      "WebFetch(domain:www.smogon.com)",
+      "WebFetch(domain:smogon.com)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(pip install *)",
+      "PowerShell(pip install *)",
+      "Bash(.venv/Scripts/python.exe -m pip install *)",
+      "Bash(.venv\\Scripts\\python.exe -m pip install *)",
+      "PowerShell(.venv/Scripts/python.exe -m pip install *)",
+      "PowerShell(.venv\\Scripts\\python.exe -m pip install *)"
+    ],
+    "deny": [
+      "Read(**/.env*)",
+      "Edit(**/.env*)",
+      "Write(**/.env*)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "PowerShell(git push --force *)",
+      "PowerShell(git push -f *)",
+      "PowerShell(git push --force-with-lease *)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(rm -rf *)",
+      "PowerShell(rm -fr *)",
+      "PowerShell(Remove-Item * -Recurse *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.13 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_files.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.13 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "py -3.13 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_install.py\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3.13 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_py.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
