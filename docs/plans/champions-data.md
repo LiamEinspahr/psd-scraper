@@ -101,7 +101,8 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - The fixture is under 50 KB.
     - `ruff check tools` is clean.
     - The full `pytest` suite is green.
-- [ ] 2. **Champions parser.**
+- [x] 2. **Champions parser.**
+  - *Note:* the result also has `learnset_sections` and `override_mods` (what parsed cleanly, so saves only rewrite those). Error keys are `<section>.learnsets` and `<mod>.<table>`. Any bad override table leaves its whole mod out.
   - Files: `src/psd_scraper/sources/champions.py`
   - Tests: `tests/sources/test_champions_parser.py`:
     - `test_champions_learnset_rows`
