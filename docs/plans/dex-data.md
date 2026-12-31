@@ -35,7 +35,7 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
 
 **Confirmed:**
 - There's no JSON version of items, abilities or the type chart (`.json` returns 404).
-- The `.js` object-literal files have unquoted keys, some single-quoted strings and no functions. A small tokenizer turns all of them into valid JSON (tested).
+- The `.js` object-literal files have unquoted keys, double-quoted strings only (as of 2026-12-30) and no functions. A small tokenizer turns all of them into valid JSON (tested).
 - `teambuilder-tables.js` is different: one JS single-quoted string passed to `JSON.parse`. Decoding the JS string escapes gives valid JSON (tested).
 - The server sends `ETag` and `Last-Modified`. A request with `If-None-Match` returns **304**. All data files currently share one `Last-Modified`, so they appear to be rebuilt together.
 - Responses are compressed (`br`/`gzip`; httpx uses gzip).
@@ -90,49 +90,60 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
 - CLI `python -m psd_scraper dex update [--data-dir data] [--only pokedex,tiers]` prints a per-dataset line: `loaded N`, `unchanged` or `FAILED: reason`. For tiers it adds `N tier changes`. Exits 1 if any dataset failed. `python -m psd_scraper dex tier-changes [--since YYYY-MM-DD] [--section natdexchampions]` lists recorded changes.
 
 ## Tasks
-- [ ] 1. **Fixtures.** Add `tools/capture_dex_fixtures.py`, which downloads the 8 files and writes trimmed copies to `tests/fixtures/dex/` (keys listed in the Fixtures section below). Run it once and commit the output.
+- [x] 1. **Fixtures.** Add `tools/capture_dex_fixtures.py`, which downloads the 8 files and writes trimmed copies to `tests/fixtures/dex/` (keys listed in the Fixtures section below). Run it once and commit the output.
+  - *Note:* the current Showdown `.js` files contain no single-quoted strings (the earlier probe mistook apostrophes inside double-quoted strings for them), so the fixtures have none. Task 2 still tests single-quoted parsing with handwritten input.
   - Files: `tools/capture_dex_fixtures.py`, `tests/fixtures/dex/*`
   - Tests: none (data only)
   - Done: the 8 fixture files exist, each is under 50 KB, and `ruff check tools` is clean.
-- [ ] 2. **JS data parser** (object literals and `JSON.parse('...')`).
+- [x] 2. **JS data parser** (object literals and `JSON.parse('...')`).
+  - *Note:* strings are decoded with JS escape rules and re-encoded with `json.dumps`, so JS-only escapes (`\'`, `\x41`, `\v`) become valid JSON; trailing commas are dropped.
   - Files: `src/psd_scraper/sources/__init__.py`, `sources/jsdata.py`
   - Tests: `tests/sources/test_jsdata.py`: `test_quotes_bare_keys`, `test_numeric_keys`, `test_single_quoted_strings`, `test_escaped_quotes_inside_strings`, `test_colon_and_braces_inside_strings`, `test_nested_objects_and_arrays`, `test_skips_leading_comment_lines`, `test_json_parse_wrapper`, `test_json_parse_wrapper_unicode_and_quote_escapes`, `test_rejects_missing_exports_prefix`, `test_parses_items_fixture`, `test_parses_abilities_fixture`, `test_parses_typechart_fixture`, `test_parses_aliases_fixture`, `test_parses_teambuilder_fixture`
   - Done: `pytest tests/sources/test_jsdata.py` passes.
-- [ ] 3. **HTTP client: rate limit, User-Agent, retries.**
+- [x] 3. **HTTP client: rate limit, User-Agent, retries.**
+  - *Note:* `get()` returns a `FetchResult` (`status_code`, `content`, `headers`, `from_cache`); 4xx other than 429 raises `FetchError` at once with `status_code` set.
   - Files: `sources/http.py`
   - Tests: `tests/sources/test_http.py` (uses `httpx.MockTransport` and a fake clock/sleep, no network): `test_sends_user_agent`, `test_waits_min_interval_per_host`, `test_different_hosts_not_delayed`, `test_retries_5xx_then_succeeds`, `test_retries_429`, `test_gives_up_after_max_attempts_raises_fetch_error`, `test_does_not_retry_404`, `test_logs_each_retry`
   - Done: those tests pass.
-- [ ] 4. **On-disk cache + conditional GET.**
+- [x] 4. **On-disk cache + conditional GET.**
+  - *Note:* added `test_cache_paths_stay_inside_root` (URL-derived paths can't escape the cache folder); a 304 returns `status_code=304` with the cached body.
   - Files: `sources/cache.py`, `sources/http.py`
   - Tests: `tests/sources/test_cache.py`: `test_stores_body_and_validators`, `test_sends_if_none_match_and_if_modified_since`, `test_304_returns_cached_body_from_cache_true`, `test_200_replaces_cache_entry`, `test_no_validators_no_conditional_headers`
   - Done: those tests pass.
-- [ ] 5. **SQLite connection + migrations.**
+- [x] 5. **SQLite connection + migrations.**
+  - *Note:* connections are autocommit (`isolation_level=None`) with `sqlite3.Row` rows; added `transaction(conn)` and `test_transaction_commits_or_rolls_back`, since later save functions need explicit transactions.
   - Files: `src/psd_scraper/storage/__init__.py`, `storage/db.py`, `storage/schema.py` (empty migration list)
   - Tests: `tests/storage/test_db.py`: `test_connect_enables_wal_and_foreign_keys`, `test_migrate_fresh_db_reaches_latest`, `test_migrate_is_idempotent`, `test_migrations_apply_in_order`, `test_failed_migration_rolls_back`
   - Done: those tests pass.
-- [ ] 6. **Dex schema (migration 1).**
+- [x] 6. **Dex schema (migration 1).**
+  - *Note:* tables are `STRICT`; `is_nonstandard` stores the tag text (NULL = standard); `learnsets.detail` is `NOT NULL DEFAULT ''` so the primary key catches duplicates; `species_abilities` cascades from `species` (same dataset).
   - Files: `storage/schema.py`
   - Tests: `tests/storage/test_dex_schema.py`: `test_dex_tables_exist`, `test_species_has_no_tier_columns`, `test_learnsets_primary_key_rejects_duplicates`, `test_learnsets_move_index_exists`, `test_type_matchups_primary_key`, `test_species_tiers_primary_key`, `test_tier_history_indexes_exist`
   - Done: those tests pass.
-- [ ] 7. **Dex parsers.**
+- [x] 7. **Dex parsers.**
+  - *Note:* pokedex has no `gen` field, so `gen` comes from the National Dex number range (NULL for `num <= 0`); `parse_pokedex` returns `PokedexData(species, abilities)`; empty ability names and duplicate learnset codes are skipped; `mega_stone` holds the mega forme name(s). Added `test_species_gen_from_number` and `test_learnsets_drop_duplicate_codes`.
   - Files: `sources/dex.py` (row dataclasses + `parse_pokedex`, `parse_moves`, `parse_items`, `parse_abilities`, `parse_learnsets`, `parse_learnset_code`, `parse_typechart`, `parse_aliases`)
   - Tests: `tests/sources/test_dex_parsers.py`: `test_parse_learnset_code_level`, `test_parse_learnset_code_tm`, `test_parse_learnset_code_event`, `test_parse_learnset_code_rejects_garbage`, `test_species_single_type_has_null_type2`, `test_species_forme_fields`, `test_species_abilities_slots`, `test_species_raw_json_has_no_tier_fields`, `test_move_accuracy_true_is_null`, `test_item_fling_power`, `test_learnsets_skip_entries_without_learnset`, `test_typechart_codes_to_multipliers`, `test_typechart_lowercase_keys_become_immunities`, `test_typechart_includes_stellar`, `test_aliases_pairs`, `test_raw_json_round_trips`
   - Done: those tests pass.
-- [ ] 8. **Dex storage: save + read functions.**
+- [x] 8. **Dex storage: save + read functions.**
+  - *Note:* entity tables are upserted then pruned; link tables (`species_abilities`, `learnsets`, `type_matchups`, `type_immunities`) are rewritten. Saves join an open transaction or start one. Added `get_species_abilities`, `get_type_immunities` and `list_species/moves/items/abilities(standard_only)`; lookups normalise input with Showdown's toID.
   - Files: `storage/dex.py`
   - Tests: `tests/storage/test_dex_storage.py`: `test_save_species_then_get_species`, `test_resave_updates_rows_in_place`, `test_resave_deletes_removed_ids`, `test_get_learnset_all_gens`, `test_get_learnset_filtered_by_gen`, `test_standard_only_filters_nonstandard`, `test_get_type_multiplier`, `test_type_immunity_saved`, `test_resolve_alias_hit_and_miss`, `test_get_unknown_returns_none`
   - Done: those tests pass.
-- [ ] 9. **Tier tracking: parser + change detection.**
+- [x] 9. **Tier tracking: parser + change detection.**
+  - *Note:* `parse_tiers` returns `TierParseResult(tiers, errors)`; `save_tiers` only diffs the sections it is given, so a section that failed to parse keeps its stored tiers (added `test_sections_not_given_are_left_alone`). `ensure_transaction` moved from `storage/dex.py` to `storage/db.py` so both modules share it.
   - Files: `sources/tiers.py`, `storage/tiers.py`
   - Tests:
     - `tests/sources/test_tiers_parser.py`: `test_gen9_singles_from_top_level`, `test_section_uses_override_tier`, `test_vgc_uses_list_headers`, `test_vgc_unlisted_species_absent`, `test_champions_sections_present`, `test_missing_section_reported`, `test_only_configured_sections_returned`
     - `tests/storage/test_tier_tracking.py`: `test_first_load_writes_baseline_history_with_null_old_tier`, `test_no_change_writes_no_history`, `test_ou_to_uubl_recorded_with_old_and_new`, `test_species_leaving_section_recorded_with_null_new_tier`, `test_since_updates_only_on_change`, `test_get_tiers_all_sections_for_species`, `test_get_tier_history_filters_by_section_and_since`, `test_records_source_last_modified`
   - Done: those tests pass.
-- [ ] 10. **`update_dex` orchestrator.**
-  - Files: `sources/dex.py`
+- [x] 10. **`update_dex` orchestrator.**
+  - *Note:* lives in `sources/dex_update.py`, not `sources/dex.py`: `storage/dex.py` imports the row types from `sources/dex.py`, so importing the save functions back would be circular. Results are `UpdateResult(results=[DatasetResult(dataset, status, count, error, tier_changes, section_errors)])`.
+  - Files: `sources/dex_update.py`
   - Tests: `tests/sources/test_update_dex.py` (MockTransport serving the fixtures, temp db): `test_first_run_loads_all_datasets`, `test_second_run_304_reports_unchanged_and_writes_nothing`, `test_changed_file_updates_in_place`, `test_changed_teambuilder_file_records_tier_change`, `test_one_dataset_failing_does_not_stop_others`, `test_records_dex_sources_row`, `test_only_subset_of_datasets`
   - Done: those tests pass.
-- [ ] 11. **CLI.**
+- [x] 11. **CLI.**
+  - *Note:* the live run found 37 cosmetic formes (e.g. `burmysandy`) listed without `num`/`types`/`baseStats`; `parse_pokedex` now fills missing fields from the base species (`test_cosmetic_forme_inherits_from_base_species`), and `to_id` moved to `sources/dex.py`. `dex tier-changes` hides each section's first-load baseline unless `--all`, and takes `--species` (via new `first_load_times` in `storage/tiers.py`). Live result: 1519 species, 954 moves, 593 items, 322 abilities, 321,871 learnset rows, 2567 aliases, 25,421 tiers in 21 sections; second run all `unchanged`, 0 tier changes.
   - Files: `src/psd_scraper/__main__.py`, `src/psd_scraper/cli.py`
   - Tests: `tests/test_cli.py`: `test_dex_update_prints_per_dataset_lines`, `test_dex_update_prints_tier_change_count`, `test_exit_code_1_on_failure`, `test_only_flag_validates_names`, `test_data_dir_flag`, `test_tier_changes_lists_rows`, `test_tier_changes_since_and_section_filters`; plus `tests/sources/test_dex_live.py::test_live_update` (marked `network`)
   - Done: the tests pass, and a manual `.venv\Scripts\python.exe -m pytest -m network tests/sources/test_dex_live.py` loads:

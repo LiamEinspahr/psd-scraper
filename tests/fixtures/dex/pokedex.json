@@ -1,0 +1,267 @@
+{
+ "bulbasaur": {
+  "num": 1,
+  "name": "Bulbasaur",
+  "types": [
+   "Grass",
+   "Poison"
+  ],
+  "genderRatio": {
+   "M": 0.875,
+   "F": 0.125
+  },
+  "baseStats": {
+   "hp": 45,
+   "atk": 49,
+   "def": 49,
+   "spa": 65,
+   "spd": 65,
+   "spe": 45
+  },
+  "abilities": {
+   "0": "Overgrow",
+   "H": "Chlorophyll"
+  },
+  "heightm": 0.7,
+  "weightkg": 6.9,
+  "color": "Green",
+  "evos": [
+   "Ivysaur"
+  ],
+  "eggGroups": [
+   "Monster",
+   "Grass"
+  ],
+  "tier": "LC"
+ },
+ "garchomp": {
+  "num": 445,
+  "name": "Garchomp",
+  "types": [
+   "Dragon",
+   "Ground"
+  ],
+  "baseStats": {
+   "hp": 108,
+   "atk": 130,
+   "def": 95,
+   "spa": 80,
+   "spd": 85,
+   "spe": 102
+  },
+  "abilities": {
+   "0": "Sand Veil",
+   "H": "Rough Skin"
+  },
+  "heightm": 1.9,
+  "weightkg": 95,
+  "color": "Blue",
+  "prevo": "Gabite",
+  "evoLevel": 48,
+  "eggGroups": [
+   "Monster",
+   "Dragon"
+  ],
+  "otherFormes": [
+   "Garchomp-Mega",
+   "Garchomp-Mega-Z"
+  ],
+  "formeOrder": [
+   "Garchomp",
+   "Garchomp-Mega",
+   "Garchomp-Mega-Z"
+  ],
+  "tier": "UUBL"
+ },
+ "garchompmega": {
+  "num": 445,
+  "name": "Garchomp-Mega",
+  "baseSpecies": "Garchomp",
+  "forme": "Mega",
+  "types": [
+   "Dragon",
+   "Ground"
+  ],
+  "baseStats": {
+   "hp": 108,
+   "atk": 170,
+   "def": 115,
+   "spa": 120,
+   "spd": 95,
+   "spe": 92
+  },
+  "abilities": {
+   "0": "Sand Force"
+  },
+  "heightm": 1.9,
+  "weightkg": 95,
+  "color": "Blue",
+  "eggGroups": [
+   "Monster",
+   "Dragon"
+  ],
+  "requiredItem": "Garchompite",
+  "tier": "Illegal",
+  "isNonstandard": "Past"
+ },
+ "pikachu": {
+  "num": 25,
+  "name": "Pikachu",
+  "types": [
+   "Electric"
+  ],
+  "baseStats": {
+   "hp": 35,
+   "atk": 55,
+   "def": 40,
+   "spa": 50,
+   "spd": 50,
+   "spe": 90
+  },
+  "abilities": {
+   "0": "Static",
+   "H": "Lightning Rod"
+  },
+  "heightm": 0.4,
+  "weightkg": 6,
+  "color": "Yellow",
+  "prevo": "Pichu",
+  "evoType": "levelFriendship",
+  "evos": [
+   "Raichu",
+   "Raichu-Alola"
+  ],
+  "eggGroups": [
+   "Field",
+   "Fairy"
+  ],
+  "otherFormes": [
+   "Pikachu-Cosplay",
+   "Pikachu-Rock-Star",
+   "Pikachu-Belle",
+   "Pikachu-Pop-Star",
+   "Pikachu-PhD",
+   "Pikachu-Libre",
+   "Pikachu-Original",
+   "Pikachu-Hoenn",
+   "Pikachu-Sinnoh",
+   "Pikachu-Unova",
+   "Pikachu-Kalos",
+   "Pikachu-Alola",
+   "Pikachu-Partner",
+   "Pikachu-Starter",
+   "Pikachu-World"
+  ],
+  "formeOrder": [
+   "Pikachu",
+   "Pikachu-Original",
+   "Pikachu-Hoenn",
+   "Pikachu-Sinnoh",
+   "Pikachu-Unova",
+   "Pikachu-Kalos",
+   "Pikachu-Alola",
+   "Pikachu-Partner",
+   "Pikachu-Starter",
+   "Pikachu-World",
+   "Pikachu-Rock-Star",
+   "Pikachu-Belle",
+   "Pikachu-Pop-Star",
+   "Pikachu-PhD",
+   "Pikachu-Libre",
+   "Pikachu-Cosplay"
+  ],
+  "canGigantamax": "G-Max Volt Crash",
+  "tier": "ZU"
+ },
+ "deoxysattack": {
+  "num": 386,
+  "name": "Deoxys-Attack",
+  "baseSpecies": "Deoxys",
+  "forme": "Attack",
+  "types": [
+   "Psychic"
+  ],
+  "gender": "N",
+  "baseStats": {
+   "hp": 50,
+   "atk": 180,
+   "def": 20,
+   "spa": 180,
+   "spd": 20,
+   "spe": 150
+  },
+  "abilities": {
+   "0": "Pressure"
+  },
+  "heightm": 1.7,
+  "weightkg": 60.8,
+  "color": "Red",
+  "eggGroups": [
+   "Undiscovered"
+  ],
+  "changesFrom": "Deoxys",
+  "tier": "Uber"
+ },
+ "missingno": {
+  "num": 0,
+  "name": "MissingNo.",
+  "types": [
+   "Bird",
+   "Normal"
+  ],
+  "baseStats": {
+   "hp": 33,
+   "atk": 136,
+   "def": 0,
+   "spa": 6,
+   "spd": 6,
+   "spe": 29
+  },
+  "abilities": {
+   "0": ""
+  },
+  "heightm": 3,
+  "weightkg": 1590.8,
+  "color": "Gray",
+  "eggGroups": [
+   "Undiscovered"
+  ],
+  "tier": "Illegal",
+  "isNonstandard": "Custom"
+ },
+ "venusaurmega": {
+  "num": 3,
+  "name": "Venusaur-Mega",
+  "baseSpecies": "Venusaur",
+  "forme": "Mega",
+  "types": [
+   "Grass",
+   "Poison"
+  ],
+  "genderRatio": {
+   "M": 0.875,
+   "F": 0.125
+  },
+  "baseStats": {
+   "hp": 80,
+   "atk": 100,
+   "def": 123,
+   "spa": 122,
+   "spd": 120,
+   "spe": 80
+  },
+  "abilities": {
+   "0": "Thick Fat"
+  },
+  "heightm": 2.4,
+  "weightkg": 155.5,
+  "color": "Green",
+  "eggGroups": [
+   "Monster",
+   "Grass"
+  ],
+  "requiredItem": "Venusaurite",
+  "tier": "Illegal",
+  "isNonstandard": "Past"
+ }
+}

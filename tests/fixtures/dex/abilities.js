@@ -1,0 +1,1 @@
+exports.BattleAbilities = {noability:{isNonstandard:"Past",flags:{},name:"No Ability",rating:0.1,num:0},intimidate:{flags:{},name:"Intimidate",rating:3.5,num:22},roughskin:{onDamagingHitOrder:1,flags:{},name:"Rough Skin",rating:2.5,num:24}};

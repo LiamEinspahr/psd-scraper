@@ -1,0 +1,76 @@
+{
+ "garchomp": {
+  "learnset": {
+   "aerialace": [
+    "9M",
+    "7M",
+    "6M",
+    "5M",
+    "4M"
+   ],
+   "aquatail": [
+    "7T",
+    "6T",
+    "5T",
+    "4T"
+   ],
+   "attract": [
+    "8M",
+    "7M",
+    "6M",
+    "5M",
+    "4M"
+   ],
+   "bite": [
+    "9L27",
+    "8L27"
+   ],
+   "bodyslam": [
+    "9M",
+    "8M"
+   ]
+  }
+ },
+ "pikachu": {
+  "learnset": {
+   "agility": [
+    "9M",
+    "9L24",
+    "8M",
+    "8L24",
+    "8V",
+    "7L45",
+    "7V",
+    "6L37",
+    "6S41",
+    "5L37",
+    "4L34",
+    "3L33",
+    "3S0",
+    "3S8"
+   ],
+   "alluringvoice": [
+    "9M"
+   ],
+   "attract": [
+    "8M",
+    "7M",
+    "7V",
+    "6M",
+    "5M",
+    "4M",
+    "3M"
+   ],
+   "bestow": [
+    "7S44",
+    "6S42"
+   ],
+   "bide": [
+    "7V"
+   ]
+  }
+ },
+ "deoxysattack": {
+  "eventOnly": true
+ }
+}
