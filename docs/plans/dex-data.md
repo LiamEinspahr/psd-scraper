@@ -137,8 +137,9 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
     - `tests/sources/test_tiers_parser.py`: `test_gen9_singles_from_top_level`, `test_section_uses_override_tier`, `test_vgc_uses_list_headers`, `test_vgc_unlisted_species_absent`, `test_champions_sections_present`, `test_missing_section_reported`, `test_only_configured_sections_returned`
     - `tests/storage/test_tier_tracking.py`: `test_first_load_writes_baseline_history_with_null_old_tier`, `test_no_change_writes_no_history`, `test_ou_to_uubl_recorded_with_old_and_new`, `test_species_leaving_section_recorded_with_null_new_tier`, `test_since_updates_only_on_change`, `test_get_tiers_all_sections_for_species`, `test_get_tier_history_filters_by_section_and_since`, `test_records_source_last_modified`
   - Done: those tests pass.
-- [ ] 10. **`update_dex` orchestrator.**
-  - Files: `sources/dex.py`
+- [x] 10. **`update_dex` orchestrator.**
+  - *Note:* lives in `sources/dex_update.py`, not `sources/dex.py`: `storage/dex.py` imports the row types from `sources/dex.py`, so importing the save functions back would be circular. Results are `UpdateResult(results=[DatasetResult(dataset, status, count, error, tier_changes, section_errors)])`.
+  - Files: `sources/dex_update.py`
   - Tests: `tests/sources/test_update_dex.py` (MockTransport serving the fixtures, temp db): `test_first_run_loads_all_datasets`, `test_second_run_304_reports_unchanged_and_writes_nothing`, `test_changed_file_updates_in_place`, `test_changed_teambuilder_file_records_tier_change`, `test_one_dataset_failing_does_not_stop_others`, `test_records_dex_sources_row`, `test_only_subset_of_datasets`
   - Done: those tests pass.
 - [ ] 11. **CLI.**
