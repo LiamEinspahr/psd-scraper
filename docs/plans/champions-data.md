@@ -125,7 +125,8 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - `test_mod_overrides_rejects_unknown_kind`
     - `test_migrates_existing_v1_db`
   - Done: those tests pass, and `migrate` on a v1 db reaches version 2.
-- [ ] 4. **Storage: save + raw reads.**
+- [x] 4. **Storage: save + raw reads.**
+  - *Note:* a save raises `ValueError` if a row's section or mod isn't in the list it was given, instead of dropping the row silently.
   - Files: `src/psd_scraper/storage/champions.py`
   - Tests: `tests/storage/test_champions_storage.py`:
     - `test_save_then_get_section_learnset`
