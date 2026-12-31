@@ -125,7 +125,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `sources/dex.py` (row dataclasses + `parse_pokedex`, `parse_moves`, `parse_items`, `parse_abilities`, `parse_learnsets`, `parse_learnset_code`, `parse_typechart`, `parse_aliases`)
   - Tests: `tests/sources/test_dex_parsers.py`: `test_parse_learnset_code_level`, `test_parse_learnset_code_tm`, `test_parse_learnset_code_event`, `test_parse_learnset_code_rejects_garbage`, `test_species_single_type_has_null_type2`, `test_species_forme_fields`, `test_species_abilities_slots`, `test_species_raw_json_has_no_tier_fields`, `test_move_accuracy_true_is_null`, `test_item_fling_power`, `test_learnsets_skip_entries_without_learnset`, `test_typechart_codes_to_multipliers`, `test_typechart_lowercase_keys_become_immunities`, `test_typechart_includes_stellar`, `test_aliases_pairs`, `test_raw_json_round_trips`
   - Done: those tests pass.
-- [ ] 8. **Dex storage: save + read functions.**
+- [x] 8. **Dex storage: save + read functions.**
+  - *Note:* entity tables are upserted then pruned; link tables (`species_abilities`, `learnsets`, `type_matchups`, `type_immunities`) are rewritten. Saves join an open transaction or start one. Added `get_species_abilities`, `get_type_immunities` and `list_species/moves/items/abilities(standard_only)`; lookups normalise input with Showdown's toID.
   - Files: `storage/dex.py`
   - Tests: `tests/storage/test_dex_storage.py`: `test_save_species_then_get_species`, `test_resave_updates_rows_in_place`, `test_resave_deletes_removed_ids`, `test_get_learnset_all_gens`, `test_get_learnset_filtered_by_gen`, `test_standard_only_filters_nonstandard`, `test_get_type_multiplier`, `test_type_immunity_saved`, `test_resolve_alias_hit_and_miss`, `test_get_unknown_returns_none`
   - Done: those tests pass.
