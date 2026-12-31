@@ -120,7 +120,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `storage/schema.py`
   - Tests: `tests/storage/test_dex_schema.py`: `test_dex_tables_exist`, `test_species_has_no_tier_columns`, `test_learnsets_primary_key_rejects_duplicates`, `test_learnsets_move_index_exists`, `test_type_matchups_primary_key`, `test_species_tiers_primary_key`, `test_tier_history_indexes_exist`
   - Done: those tests pass.
-- [ ] 7. **Dex parsers.**
+- [x] 7. **Dex parsers.**
+  - *Note:* pokedex has no `gen` field, so `gen` comes from the National Dex number range (NULL for `num <= 0`); `parse_pokedex` returns `PokedexData(species, abilities)`; empty ability names and duplicate learnset codes are skipped; `mega_stone` holds the mega forme name(s). Added `test_species_gen_from_number` and `test_learnsets_drop_duplicate_codes`.
   - Files: `sources/dex.py` (row dataclasses + `parse_pokedex`, `parse_moves`, `parse_items`, `parse_abilities`, `parse_learnsets`, `parse_learnset_code`, `parse_typechart`, `parse_aliases`)
   - Tests: `tests/sources/test_dex_parsers.py`: `test_parse_learnset_code_level`, `test_parse_learnset_code_tm`, `test_parse_learnset_code_event`, `test_parse_learnset_code_rejects_garbage`, `test_species_single_type_has_null_type2`, `test_species_forme_fields`, `test_species_abilities_slots`, `test_species_raw_json_has_no_tier_fields`, `test_move_accuracy_true_is_null`, `test_item_fling_power`, `test_learnsets_skip_entries_without_learnset`, `test_typechart_codes_to_multipliers`, `test_typechart_lowercase_keys_become_immunities`, `test_typechart_includes_stellar`, `test_aliases_pairs`, `test_raw_json_round_trips`
   - Done: those tests pass.
