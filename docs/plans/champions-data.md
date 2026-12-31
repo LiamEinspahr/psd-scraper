@@ -137,7 +137,8 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - `test_resave_drops_removed_overrides`
     - `test_unknown_ids_return_empty`
   - Done: those tests pass.
-- [ ] 5. **Merged reads** (base row + Champions overrides).
+- [x] 5. **Merged reads** (base row + Champions overrides).
+  - *Note:* moves, items and abilities lay the overrides over `raw_json` and re-run the base parser, so the same rules apply. Species are patched field by field, because cosmetic formes keep only their own fields in `raw_json`. `list_*_in` merge in Python (one overrides query per kind) instead of an SQL `LEFT JOIN`, so the rows they return are the Champions versions too.
   - Files: `src/psd_scraper/storage/champions.py`
   - Tests: `tests/storage/test_champions_merged.py`:
     - `test_move_in_applies_base_power_and_type`
