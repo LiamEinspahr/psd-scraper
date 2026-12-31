@@ -100,7 +100,10 @@ def run_dex_update(
     for item in result.results:
         print(describe(item))
         for section, reason in item.section_errors.items():
-            print(f"  warning: tier section {section} skipped: {reason}")
+            if item.dataset == "tiers":
+                print(f"  warning: tier section {section} skipped: {reason}")
+            else:
+                print(f"  warning: {item.dataset} {section} skipped: {reason}")
     if result.failed:
         return 1
     return 0
@@ -124,6 +127,8 @@ def describe(item: DatasetResult) -> str:
         )
     if item.status == UNCHANGED:
         return f"{name} unchanged"
+    if item.dataset == "champions":
+        return f"{name} loaded {item.count} learnset rows, {item.override_count} overrides"
     return f"{name} loaded {item.count}"
 
 

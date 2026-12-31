@@ -11,6 +11,7 @@ from psd_scraper.sources.cache import DiskCache
 from psd_scraper.sources.dex_update import DATASETS, update_dex
 from psd_scraper.sources.http import HttpClient
 from psd_scraper.sources.tiers import TIER_SECTIONS
+from psd_scraper.storage.champions import get_move_in, get_section_learnset
 from psd_scraper.storage.db import connect, migrate
 from psd_scraper.storage.tiers import get_tier
 
@@ -41,6 +42,20 @@ def test_live_update(tmp_path: Path) -> None:
             sections.add(row[0])
         assert sections == set(TIER_SECTIONS)
         assert get_tier(conn, "garchomp", "natdexchampions") is not None
+
+        champions_species = conn.execute(
+            "SELECT COUNT(DISTINCT species_id) FROM section_learnsets WHERE section = 'champions'"
+        ).fetchone()[0]
+        assert 250 < champions_species < 320
+        chomp_moves = []
+        for row in get_section_learnset(conn, "champions", "garchomp"):
+            chomp_moves.append(row.move_id)
+        assert "earthquake" in chomp_moves
+        assert len(get_section_learnset(conn, "natdexchampions", "garchomp")) > 50
+        growth = get_move_in(conn, "champions", "growth")
+        assert growth is not None
+        assert growth.type == "Grass"
+        assert count(conn, "mod_overrides") > 1000
 
         second = update_dex(client, conn)
         assert len(second.results) == len(DATASETS)

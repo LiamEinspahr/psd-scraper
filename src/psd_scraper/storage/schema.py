@@ -147,6 +147,33 @@ CREATE INDEX tier_history_by_species ON tier_history (species_id, section);
 CREATE INDEX tier_history_by_time ON tier_history (observed_at);
 """
 
+# Champions data (docs/plans/champions-data.md), from teambuilder-tables.js.
+# section_learnsets: per teambuilder section (champions, natdexchampions); `sources` is the
+# teambuilder's legality string ("9a", "456789pqga"), described in sources/champions.py.
+# mod_overrides: the fields a server mod changes from the base Gen 9 data, one row per field.
+# `value_json` is JSON text so that a JSON null ("standard in this mod") differs from no row.
+CHAMPIONS_SCHEMA = """
+CREATE TABLE section_learnsets (
+    section TEXT NOT NULL,
+    species_id TEXT NOT NULL,
+    move_id TEXT NOT NULL,
+    sources TEXT NOT NULL,
+    PRIMARY KEY (section, species_id, move_id)
+) STRICT, WITHOUT ROWID;
+
+CREATE INDEX section_learnsets_by_move ON section_learnsets (section, move_id);
+
+CREATE TABLE mod_overrides (
+    mod TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('species', 'move', 'ability', 'item')),
+    entity_id TEXT NOT NULL,
+    field TEXT NOT NULL,
+    value_json TEXT NOT NULL,
+    PRIMARY KEY (mod, kind, entity_id, field)
+) STRICT, WITHOUT ROWID;
+"""
+
 MIGRATIONS: list[Migration] = [
     Migration(1, "dex data", DEX_SCHEMA),
+    Migration(2, "champions data", CHAMPIONS_SCHEMA),
 ]

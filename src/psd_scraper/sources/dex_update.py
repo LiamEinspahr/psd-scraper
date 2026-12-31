@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from psd_scraper.sources.champions import parse_champions
 from psd_scraper.sources.dex import (
     parse_abilities,
     parse_aliases,
@@ -24,6 +25,7 @@ from psd_scraper.sources.dex import (
 from psd_scraper.sources.http import FetchResult, HttpClient
 from psd_scraper.sources.jsdata import parse_js_export
 from psd_scraper.sources.tiers import parse_tiers
+from psd_scraper.storage.champions import save_mod_overrides, save_section_learnsets
 from psd_scraper.storage.db import transaction
 from psd_scraper.storage.dex import (
     save_abilities,
@@ -40,7 +42,8 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "https://play.pokemonshowdown.com/data/"
 
-# Dataset name -> file under BASE_URL, in the order they are fetched.
+# Dataset name -> file under BASE_URL, in the order they are updated. Datasets that share a
+# file (tiers, champions) share one request per run.
 DATASETS = {
     "pokedex": "pokedex.json",
     "moves": "moves.json",
@@ -50,6 +53,7 @@ DATASETS = {
     "typechart": "typechart.js",
     "aliases": "aliases.js",
     "tiers": "teambuilder-tables.js",
+    "champions": "teambuilder-tables.js",
 }
 
 LOADED = "loaded"
@@ -74,6 +78,8 @@ class DatasetResult:
     error: str | None = None
     tier_changes: TierChanges | None = None
     section_errors: dict[str, str] = field(default_factory=dict)
+    # champions only: `count` is learnset rows, this is override rows.
+    override_count: int = 0
 
 
 @dataclass
@@ -107,9 +113,11 @@ def update_dex(
             raise ValueError(f"unknown dataset {name!r}; choose from {', '.join(DATASETS)}")
 
     result = UpdateResult()
+    # One fetch per URL per run. A failed fetch isn't kept, so the next dataset retries it.
+    fetches: dict[str, FetchResult] = {}
     for name in datasets:
         try:
-            item = update_one(client, conn, name, now().isoformat())
+            item = update_one(client, conn, name, now().isoformat(), fetches)
         except Exception as error:
             logger.error("dex update of %s failed: %s", name, error)
             item = DatasetResult(dataset=name, status=FAILED, error=str(error))
@@ -117,11 +125,23 @@ def update_dex(
     return result
 
 
+def fetch_once(client: HttpClient, url: str, fetches: dict[str, FetchResult]) -> FetchResult:
+    if url not in fetches:
+        fetches[url] = client.get(url)
+    return fetches[url]
+
+
 def update_one(
-    client: HttpClient, conn: sqlite3.Connection, name: str, timestamp: str
+    client: HttpClient,
+    conn: sqlite3.Connection,
+    name: str,
+    timestamp: str,
+    fetches: dict[str, FetchResult] | None = None,
 ) -> DatasetResult:
+    if fetches is None:
+        fetches = {}
     url = BASE_URL + DATASETS[name]
-    fetched = client.get(url)
+    fetched = fetch_once(client, url, fetches)
     digest = hashlib.sha256(fetched.content).hexdigest()
 
     row = conn.execute("SELECT sha256 FROM dex_sources WHERE dataset = ?", (name,)).fetchone()
@@ -192,4 +212,12 @@ def save_dataset(
             conn, parsed.tiers, timestamp, fetched.headers.get("Last-Modified")
         )
         return len(parsed.tiers)
+    if name == "champions":
+        parsed = parse_champions(data)
+        for part, reason in parsed.errors.items():
+            logger.warning("champions %s skipped: %s", part, reason)
+        item.section_errors = parsed.errors
+        count = save_section_learnsets(conn, parsed.learnsets, parsed.learnset_sections)
+        item.override_count = save_mod_overrides(conn, parsed.overrides, parsed.override_mods)
+        return count
     raise ValueError(f"unknown dataset {name!r}")

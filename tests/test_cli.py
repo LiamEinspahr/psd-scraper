@@ -20,7 +20,15 @@ DATASET_NAMES = [
     "typechart",
     "aliases",
     "tiers",
+    "champions",
 ]
+
+
+def line_for(lines: list[str], dataset: str) -> str:
+    for line in lines:
+        if line.split()[0] == dataset:
+            return line
+    raise AssertionError(f"no output line for {dataset}")
 
 
 class FixtureServer:
@@ -99,13 +107,53 @@ def test_dex_update_prints_tier_change_count(
     server.change_garchomp_gen9_tier("OU")
     code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
     assert code == 0
-    tiers_line = lines[-1]
+    tiers_line = line_for(lines, "tiers")
     assert tiers_line.startswith("tiers")
     assert "1 tier changes" in tiers_line
 
     code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
-    assert "unchanged" in lines[-1]
-    assert "0 tier changes" in lines[-1]
+    assert "unchanged" in line_for(lines, "tiers")
+    assert "0 tier changes" in line_for(lines, "tiers")
+
+
+def test_dex_update_prints_champions_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server = FixtureServer()
+    code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
+    assert code == 0
+    assert line_for(lines, "champions") == "champions  loaded 50 learnset rows, 12 overrides"
+
+    code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
+    assert line_for(lines, "champions") == "champions  unchanged"
+
+    text = server.files["teambuilder-tables.js"].decode("utf-8")
+    section = text.index('"natdexchampions":{')
+    key = text.index('"learnsets":', section)
+    text = text[:key] + '"learnsetz":' + text[key + len('"learnsets":') :]
+    server.files["teambuilder-tables.js"] = text.encode("utf-8")
+    code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
+    assert code == 0
+    assert line_for(lines, "champions") == "champions  loaded 25 learnset rows, 12 overrides"
+    warnings = []
+    for line in lines:
+        if line.strip().startswith("warning:"):
+            warnings.append(line.strip())
+    assert len(warnings) == 1
+    assert warnings[0].startswith("warning: champions natdexchampions.learnsets skipped:")
+
+
+def test_only_flag_accepts_champions(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    server = FixtureServer()
+    args = ["dex", "update", "--data-dir", str(tmp_path), "--only", "champions"]
+    code, lines = run(args, server, capsys)
+    assert code == 0
+    assert len(lines) == 1
+    assert lines[0].startswith("champions")
+    cached = []
+    for path in (tmp_path / "cache").rglob("*.body"):
+        cached.append(path.name)
+    assert cached == ["teambuilder-tables.js.body"]
 
 
 def test_exit_code_1_on_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
