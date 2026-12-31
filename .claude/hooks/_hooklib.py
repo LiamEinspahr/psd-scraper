@@ -44,6 +44,15 @@ def venv_tool(project: Path, name: str) -> Path | None:
     return None
 
 
+def is_inside(path: Path, project: Path) -> bool:
+    """True if path is the project folder or inside it (case-insensitive on Windows)."""
+    full = os.path.normcase(os.path.abspath(path))
+    root = os.path.normcase(os.path.abspath(project))
+    if full == root:
+        return True
+    return full.startswith(root.rstrip(os.sep) + os.sep)
+
+
 def tool_input(payload: dict) -> dict:
     value = payload.get("tool_input")
     if isinstance(value, dict):

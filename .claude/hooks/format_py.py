@@ -1,6 +1,7 @@
 """PostToolUse hook (Edit|Write): run ruff format + ruff check --fix on an edited .py file.
 
-Exits 0 silently when the file isn't Python or the venv's ruff isn't installed yet.
+Exits 0 silently when the file isn't Python, is outside the project folder, or the venv's ruff
+isn't installed yet.
 Exits 2 with ruff's output when lint errors remain, so Claude sees and fixes them.
 """
 
@@ -12,7 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _hooklib import block, project_dir, read_payload, tool_input, venv_tool  # noqa: E402
+from _hooklib import (  # noqa: E402
+    block,
+    is_inside,
+    project_dir,
+    read_payload,
+    tool_input,
+    venv_tool,
+)
 
 
 def main() -> None:
@@ -29,6 +37,8 @@ def main() -> None:
     target = Path(file_path)
     if not target.is_absolute():
         target = project / target
+    if not is_inside(target, project):
+        return
     if not target.is_file():
         return
 
