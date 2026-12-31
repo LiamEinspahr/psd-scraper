@@ -100,7 +100,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `src/psd_scraper/sources/__init__.py`, `sources/jsdata.py`
   - Tests: `tests/sources/test_jsdata.py`: `test_quotes_bare_keys`, `test_numeric_keys`, `test_single_quoted_strings`, `test_escaped_quotes_inside_strings`, `test_colon_and_braces_inside_strings`, `test_nested_objects_and_arrays`, `test_skips_leading_comment_lines`, `test_json_parse_wrapper`, `test_json_parse_wrapper_unicode_and_quote_escapes`, `test_rejects_missing_exports_prefix`, `test_parses_items_fixture`, `test_parses_abilities_fixture`, `test_parses_typechart_fixture`, `test_parses_aliases_fixture`, `test_parses_teambuilder_fixture`
   - Done: `pytest tests/sources/test_jsdata.py` passes.
-- [ ] 3. **HTTP client: rate limit, User-Agent, retries.**
+- [x] 3. **HTTP client: rate limit, User-Agent, retries.**
+  - *Note:* `get()` returns a `FetchResult` (`status_code`, `content`, `headers`, `from_cache`); 4xx other than 429 raises `FetchError` at once with `status_code` set.
   - Files: `sources/http.py`
   - Tests: `tests/sources/test_http.py` (uses `httpx.MockTransport` and a fake clock/sleep, no network): `test_sends_user_agent`, `test_waits_min_interval_per_host`, `test_different_hosts_not_delayed`, `test_retries_5xx_then_succeeds`, `test_retries_429`, `test_gives_up_after_max_attempts_raises_fetch_error`, `test_does_not_retry_404`, `test_logs_each_retry`
   - Done: those tests pass.
