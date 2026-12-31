@@ -115,7 +115,7 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - `test_missing_override_table_reported`
     - `test_parses_fixture`
   - Done: `pytest tests/sources/test_champions_parser.py` passes.
-- [ ] 3. **Schema (migration 2).**
+- [x] 3. **Schema (migration 2).**
   - Files: `src/psd_scraper/storage/schema.py`
   - Tests: `tests/storage/test_champions_schema.py`:
     - `test_migration_2_tables_exist`
