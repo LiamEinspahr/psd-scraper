@@ -9,6 +9,7 @@ import pytest
 from psd_scraper.sources.cache import DiskCache
 from psd_scraper.sources.dex_update import DATASETS, update_dex
 from psd_scraper.sources.http import HttpClient
+from psd_scraper.storage.champions import get_overrides, get_section_learnset
 from psd_scraper.storage.db import connect, migrate
 from psd_scraper.storage.dex import get_move, get_species
 from psd_scraper.storage.tiers import get_tier, get_tier_history
@@ -191,7 +192,96 @@ def test_records_dex_sources_row(
     assert row["sha256"] == hashlib.sha256(server.files["moves.json"]).hexdigest()
     assert row["entry_count"] == 4
     assert row["fetched_at"].startswith("20")
-    assert conn.execute("SELECT COUNT(*) FROM dex_sources").fetchone()[0] == 8
+    assert conn.execute("SELECT COUNT(*) FROM dex_sources").fetchone()[0] == 9
+
+
+def teambuilder_requests(server: FixtureServer) -> int:
+    count = 0
+    for request in server.requests:
+        if request.url.path.endswith("/teambuilder-tables.js"):
+            count += 1
+    return count
+
+
+def test_champions_loaded(client: HttpClient, conn: sqlite3.Connection) -> None:
+    results = by_dataset(update_dex(client, conn))
+    champions = results["champions"]
+    assert champions.status == "loaded", champions.error
+    assert champions.count == 50
+    assert champions.override_count == 12
+    assert champions.section_errors == {}
+    moves = []
+    for row in get_section_learnset(conn, "champions", "garchomp"):
+        moves.append(row.move_id)
+    assert "earthquake" in moves
+    assert len(get_section_learnset(conn, "natdexchampions", "garchomp")) == 5
+    assert get_overrides(conn, "champions", "move", "growth") == {"type": "Grass"}
+
+
+def test_tiers_and_champions_share_one_request(
+    client: HttpClient, conn: sqlite3.Connection, server: FixtureServer
+) -> None:
+    update_dex(client, conn)
+    assert teambuilder_requests(server) == 1
+    assert len(server.requests) == len(FILE_NAMES)
+    update_dex(client, conn)
+    assert teambuilder_requests(server) == 2
+
+
+def test_champions_unchanged_on_304(client: HttpClient, conn: sqlite3.Connection) -> None:
+    update_dex(client, conn)
+    results = by_dataset(update_dex(client, conn))
+    assert results["champions"].status == "unchanged"
+    assert results["tiers"].status == "unchanged"
+
+
+def test_changed_override_replaced(
+    client: HttpClient, conn: sqlite3.Connection, server: FixtureServer
+) -> None:
+    update_dex(client, conn)
+    text = server.files["teambuilder-tables.js"].decode("utf-8")
+    old = '"tropkick":{"basePower":85}'
+    assert text.count(old) == 1
+    text = text.replace(old, '"tropkick":{"basePower":90}')
+    server.files["teambuilder-tables.js"] = text.encode("utf-8")
+
+    results = by_dataset(update_dex(client, conn))
+    assert results["champions"].status == "loaded"
+    assert get_overrides(conn, "champions", "move", "tropkick") == {"basePower": 90}
+    changes = results["tiers"].tier_changes
+    assert changes is not None
+    assert len(changes.changes) == 0
+
+
+def test_champions_section_missing_reported_others_saved(
+    client: HttpClient, conn: sqlite3.Connection, server: FixtureServer
+) -> None:
+    update_dex(client, conn)
+    text = server.files["teambuilder-tables.js"].decode("utf-8")
+    section = text.index('"natdexchampions":{')
+    key = text.index('"learnsets":', section)
+    text = text[:key] + '"learnsetz":' + text[key + len('"learnsets":') :]
+    text = text.replace('"tropkick":{"basePower":85}', '"tropkick":{"basePower":90}')
+    server.files["teambuilder-tables.js"] = text.encode("utf-8")
+
+    results = by_dataset(update_dex(client, conn))
+    champions = results["champions"]
+    assert champions.status == "loaded"
+    assert "natdexchampions.learnsets" in champions.section_errors
+    assert champions.count == 25
+    # The section that failed keeps what the last good run stored.
+    assert len(get_section_learnset(conn, "natdexchampions", "garchomp")) == 5
+    assert get_overrides(conn, "champions", "move", "tropkick") == {"basePower": 90}
+
+
+def test_only_champions(
+    client: HttpClient, conn: sqlite3.Connection, server: FixtureServer
+) -> None:
+    result = update_dex(client, conn, ["champions"])
+    assert list(by_dataset(result).keys()) == ["champions"]
+    assert len(server.requests) == 1
+    assert result.results[0].status == "loaded"
+    assert len(get_section_learnset(conn, "champions", "pikachu")) == 5
 
 
 def test_only_subset_of_datasets(

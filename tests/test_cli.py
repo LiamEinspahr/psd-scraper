@@ -20,7 +20,15 @@ DATASET_NAMES = [
     "typechart",
     "aliases",
     "tiers",
+    "champions",
 ]
+
+
+def line_for(lines: list[str], dataset: str) -> str:
+    for line in lines:
+        if line.split()[0] == dataset:
+            return line
+    raise AssertionError(f"no output line for {dataset}")
 
 
 class FixtureServer:
@@ -99,13 +107,13 @@ def test_dex_update_prints_tier_change_count(
     server.change_garchomp_gen9_tier("OU")
     code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
     assert code == 0
-    tiers_line = lines[-1]
+    tiers_line = line_for(lines, "tiers")
     assert tiers_line.startswith("tiers")
     assert "1 tier changes" in tiers_line
 
     code, lines = run(["dex", "update", "--data-dir", str(tmp_path)], server, capsys)
-    assert "unchanged" in lines[-1]
-    assert "0 tier changes" in lines[-1]
+    assert "unchanged" in line_for(lines, "tiers")
+    assert "0 tier changes" in line_for(lines, "tiers")
 
 
 def test_exit_code_1_on_failure(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -154,7 +154,11 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - `test_list_items_in_standard_only_uses_override`
     - `test_unknown_id_returns_none`
   - Done: those tests pass.
-- [ ] 6. **Orchestrator: `champions` dataset, one fetch shared with `tiers`.**
+- [x] 6. **Orchestrator: `champions` dataset, one fetch shared with `tiers`.**
+  - *Note:* `champions` runs after `tiers`. Changed existing tests:
+    - `test_records_dex_sources_row` now expects 9 `dex_sources` rows (was 8).
+    - `tests/test_cli.py` lists `champions` and finds the `tiers` line by name, not as the last line.
+    - A failed fetch isn't reused, so the next dataset retries it.
   - Files: `src/psd_scraper/sources/dex_update.py`. `DatasetResult` gets an `override_count` field.
   - Tests: added to `tests/sources/test_update_dex.py`:
     - `test_champions_loaded`
