@@ -5,7 +5,8 @@ teambuilder's string, not a list of learnset codes, and is stored as is:
 - the digits are the generations in which the move is legal;
 - `p`, `q`, `g`, `a` mean learnable in gen 6, 7 (not Virtual Console), 8 and 9 games;
 - `e` means a gen 9 egg move;
-- in `natdexchampions`, a trailing `9a` marks a move only Champions adds.
+- in `natdexchampions`, a trailing `9a` marks a move only Champions adds;
+- an empty string means legal in no generation, so the entry is skipped.
 In `champions` every value is `"9a"`: the server lists every Champions move as a TM ("9M").
 
 Overrides: `table[mod]["override<Kind>Data"]` is {entity_id: {field: value}} with only the
@@ -116,8 +117,11 @@ def learnset_rows(section: str, learnsets: dict) -> list[SectionLearnsetRow]:
         if not isinstance(moves, dict):
             raise ValueError(f"{species_id}: learnset is not an object")
         for move_id, sources in moves.items():
-            if not isinstance(sources, str) or sources == "":
-                raise ValueError(f"{species_id}.{move_id}: sources is not a non-empty string")
+            if not isinstance(sources, str):
+                raise ValueError(f"{species_id}.{move_id}: sources is not a string")
+            if sources == "":
+                # Legal in no generation (seen for a few CAP moves): not learnable here.
+                continue
             rows.append(SectionLearnsetRow(section, species_id, move_id, sources))
     return rows
 

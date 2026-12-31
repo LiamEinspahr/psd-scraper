@@ -89,6 +89,21 @@ def test_missing_learnset_section_reported(table: dict) -> None:
     assert "champions.learnsets" in missing.errors
 
 
+def test_empty_sources_skipped_not_fatal() -> None:
+    # The live file has a few entries with "" (legal in no generation), e.g. CAP Tomohawk.
+    handmade = {
+        "natdexchampions": {
+            "learnsets": {"tomohawk": {"earthpower": "", "hurricane": "9a"}},
+        }
+    }
+    result = parse_champions(handmade, sections=["natdexchampions"], mods=[])
+    assert result.errors == {}
+    assert result.learnset_sections == ["natdexchampions"]
+    assert result.learnsets == [
+        SectionLearnsetRow("natdexchampions", "tomohawk", "hurricane", "9a"),
+    ]
+
+
 def test_override_rows_one_per_field(table: dict) -> None:
     result = parse_champions(table)
     assert len(result.overrides) == 12

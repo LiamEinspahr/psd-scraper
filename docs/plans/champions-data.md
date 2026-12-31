@@ -168,7 +168,10 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
     - `test_champions_section_missing_reported_others_saved`
     - `test_only_champions`
   - Done: those tests and the existing `test_update_dex.py` tests pass.
-- [ ] 7. **CLI line + live check.**
+- [x] 7. **CLI line + live check.**
+  - *Note:* the live run found 6 `natdexchampions` entries with an empty code string (CAP Tomohawk). That failed the whole section, so `sources/champions.py` now skips empty entries (`test_empty_sources_skipped_not_fatal`).
+  - Champions section warnings print as `warning: champions <section>.<table> skipped`.
+  - Live result: 110,149 learnset rows and 1,467 overrides. A real run on a v1 db migrated it to v2. Both runs made 8 requests (one for `teambuilder-tables.js`), and the second was all `unchanged`.
   - Files: `src/psd_scraper/cli.py`, `tests/sources/test_dex_live.py`
   - Tests:
     - `tests/test_cli.py`: `test_dex_update_prints_champions_line`, `test_only_flag_accepts_champions`
