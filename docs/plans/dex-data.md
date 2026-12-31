@@ -35,7 +35,7 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
 
 **Confirmed:**
 - There's no JSON version of items, abilities or the type chart (`.json` returns 404).
-- The `.js` object-literal files have unquoted keys, some single-quoted strings and no functions. A small tokenizer turns all of them into valid JSON (tested).
+- The `.js` object-literal files have unquoted keys, double-quoted strings only (as of 2026-12-30) and no functions. A small tokenizer turns all of them into valid JSON (tested).
 - `teambuilder-tables.js` is different: one JS single-quoted string passed to `JSON.parse`. Decoding the JS string escapes gives valid JSON (tested).
 - The server sends `ETag` and `Last-Modified`. A request with `If-None-Match` returns **304**. All data files currently share one `Last-Modified`, so they appear to be rebuilt together.
 - Responses are compressed (`br`/`gzip`; httpx uses gzip).
@@ -90,7 +90,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
 - CLI `python -m psd_scraper dex update [--data-dir data] [--only pokedex,tiers]` prints a per-dataset line: `loaded N`, `unchanged` or `FAILED: reason`. For tiers it adds `N tier changes`. Exits 1 if any dataset failed. `python -m psd_scraper dex tier-changes [--since YYYY-MM-DD] [--section natdexchampions]` lists recorded changes.
 
 ## Tasks
-- [ ] 1. **Fixtures.** Add `tools/capture_dex_fixtures.py`, which downloads the 8 files and writes trimmed copies to `tests/fixtures/dex/` (keys listed in the Fixtures section below). Run it once and commit the output.
+- [x] 1. **Fixtures.** Add `tools/capture_dex_fixtures.py`, which downloads the 8 files and writes trimmed copies to `tests/fixtures/dex/` (keys listed in the Fixtures section below). Run it once and commit the output.
+  - *Note:* the current Showdown `.js` files contain no single-quoted strings (the earlier probe mistook apostrophes inside double-quoted strings for them), so the fixtures have none. Task 2 still tests single-quoted parsing with handwritten input.
   - Files: `tools/capture_dex_fixtures.py`, `tests/fixtures/dex/*`
   - Tests: none (data only)
   - Done: the 8 fixture files exist, each is under 50 KB, and `ruff check tools` is clean.
