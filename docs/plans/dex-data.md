@@ -115,7 +115,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `src/psd_scraper/storage/__init__.py`, `storage/db.py`, `storage/schema.py` (empty migration list)
   - Tests: `tests/storage/test_db.py`: `test_connect_enables_wal_and_foreign_keys`, `test_migrate_fresh_db_reaches_latest`, `test_migrate_is_idempotent`, `test_migrations_apply_in_order`, `test_failed_migration_rolls_back`
   - Done: those tests pass.
-- [ ] 6. **Dex schema (migration 1).**
+- [x] 6. **Dex schema (migration 1).**
+  - *Note:* tables are `STRICT`; `is_nonstandard` stores the tag text (NULL = standard); `learnsets.detail` is `NOT NULL DEFAULT ''` so the primary key catches duplicates; `species_abilities` cascades from `species` (same dataset).
   - Files: `storage/schema.py`
   - Tests: `tests/storage/test_dex_schema.py`: `test_dex_tables_exist`, `test_species_has_no_tier_columns`, `test_learnsets_primary_key_rejects_duplicates`, `test_learnsets_move_index_exists`, `test_type_matchups_primary_key`, `test_species_tiers_primary_key`, `test_tier_history_indexes_exist`
   - Done: those tests pass.
