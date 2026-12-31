@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+
 from psd_scraper.sources.jsdata import parse_js_export
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "dex"

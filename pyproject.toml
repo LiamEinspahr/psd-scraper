@@ -37,6 +37,11 @@ src = ["src", "tests"]
 # C4 (flake8-comprehensions) is left off: project style avoids comprehensions.
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+# Without this, ruff treats an import as third-party until the module's file exists, so tests
+# written before their module get grouped differently from the final lint run.
+known-first-party = ["psd_scraper"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-m \"not network\""
