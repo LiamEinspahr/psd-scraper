@@ -110,7 +110,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `sources/cache.py`, `sources/http.py`
   - Tests: `tests/sources/test_cache.py`: `test_stores_body_and_validators`, `test_sends_if_none_match_and_if_modified_since`, `test_304_returns_cached_body_from_cache_true`, `test_200_replaces_cache_entry`, `test_no_validators_no_conditional_headers`
   - Done: those tests pass.
-- [ ] 5. **SQLite connection + migrations.**
+- [x] 5. **SQLite connection + migrations.**
+  - *Note:* connections are autocommit (`isolation_level=None`) with `sqlite3.Row` rows; added `transaction(conn)` and `test_transaction_commits_or_rolls_back`, since later save functions need explicit transactions.
   - Files: `src/psd_scraper/storage/__init__.py`, `storage/db.py`, `storage/schema.py` (empty migration list)
   - Tests: `tests/storage/test_db.py`: `test_connect_enables_wal_and_foreign_keys`, `test_migrate_fresh_db_reaches_latest`, `test_migrate_is_idempotent`, `test_migrations_apply_in_order`, `test_failed_migration_rolls_back`
   - Done: those tests pass.
