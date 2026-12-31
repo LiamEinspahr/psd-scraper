@@ -89,7 +89,8 @@ parsed by `sources/jsdata.py`). No new URL and no extra request (see Design).
 - **CLI:** `dex update` prints `champions  loaded N learnset rows, M overrides` or `unchanged`. Section errors print as warnings, like tiers.
 
 ## Tasks
-- [ ] 1. **Fixtures.** Extend `tools/capture_dex_fixtures.py` so the trimmed `teambuilder-tables.js` also keeps the following (details in Fixtures below):
+- [x] 1. **Fixtures.** Extend `tools/capture_dex_fixtures.py` so the trimmed `teambuilder-tables.js` also keeps the following (details in Fixtures below):
+  - *Note:* the refresh left the other 7 fixtures byte-identical and the tier data unchanged (checked by decoding both files). The new fixture is 8.4 KB.
   - `learnsets` in `champions` and `natdexchampions` for the 5 tier species, trimmed to 5 moves each.
   - The `override*Data` entries in `champions` for a named list of IDs.
 

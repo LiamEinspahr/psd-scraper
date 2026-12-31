@@ -56,6 +56,20 @@ TIER_SECTIONS = [
     "championsdoubles",
 ]
 TIER_SECTION_KEYS = ["tiers", "overrideTier"]
+CHAMPIONS_LEARNSET_SECTIONS = ["champions", "natdexchampions"]
+# Moves kept before the first-N fill, so the fixture has a Champions-only ("9a") move and a
+# multi-gen move for Garchomp in the National Dex section.
+CHAMPIONS_REQUIRED_MOVES = {
+    ("champions", "garchomp"): ["earthquake"],
+    ("natdexchampions", "garchomp"): ["doubleedge", "earthquake"],
+}
+CHAMPIONS_OVERRIDE_SECTION = "champions"
+CHAMPIONS_OVERRIDE_KEYS = {
+    "overrideSpeciesData": ["bulbasaur", "venusaurmega"],
+    "overrideMoveData": ["growth", "tropkick", "clangoroussoul", "snaptrap", "crushclaw"],
+    "overrideAbilityData": ["angershell", "airlock"],
+    "overrideItemData": ["abilityshield", "abomasite"],
+}
 
 
 # ---------------------------------------------------------------- download
@@ -260,6 +274,11 @@ def trim_teambuilder(text: str) -> str:
                 raise KeyError("tier section not found: " + section)
             source = table[section]
         cut = trim_tier_section(source)
+        if section in CHAMPIONS_LEARNSET_SECTIONS:
+            cut["learnsets"] = trim_section_learnsets(section, source["learnsets"])
+        if section == CHAMPIONS_OVERRIDE_SECTION:
+            for table_name, keys in CHAMPIONS_OVERRIDE_KEYS.items():
+                cut[table_name] = pick(source[table_name], keys)
         if section == "gen9":
             for key in cut:
                 trimmed[key] = cut[key]
@@ -287,6 +306,30 @@ def trim_tier_section(section: dict) -> dict:
                 override[species] = section["overrideTier"][species]
         cut["overrideTier"] = override
     return cut
+
+
+def trim_section_learnsets(section: str, learnsets: dict) -> dict:
+    """Keep the tier species that have a learnset here, each cut to a few moves."""
+    out = {}
+    for species in TIER_SPECIES:
+        if species not in learnsets:
+            continue
+        source = learnsets[species]
+        moves = {}
+        required = CHAMPIONS_REQUIRED_MOVES.get((section, species), [])
+        for move in required:
+            if move not in source:
+                raise KeyError(f"{section}.learnsets.{species} has no move {move}")
+            moves[move] = source[move]
+        for move, sources in source.items():
+            if len(moves) >= LEARNSET_MOVES_PER_SPECIES:
+                break
+            if move not in moves:
+                moves[move] = sources
+        out[species] = moves
+    if len(out) == 0:
+        raise KeyError(f"no tier species have a learnset in {section}")
+    return out
 
 
 # ---------------------------------------------------------------- JSON files
