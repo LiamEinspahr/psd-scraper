@@ -8,7 +8,6 @@ rewritten. A save runs in one transaction, or joins the caller's if one is open.
 SQL is written out per table (no string-built statements).
 """
 
-import re
 import sqlite3
 
 from psd_scraper.sources.dex import (
@@ -20,15 +19,9 @@ from psd_scraper.sources.dex import (
     PokedexData,
     SpeciesRow,
     TypechartData,
+    to_id,
 )
 from psd_scraper.storage.db import ensure_transaction
-
-NON_ID_CHARS = re.compile(r"[^a-z0-9]")
-
-
-def to_id(text: str) -> str:
-    """Showdown's toID: lowercase, letters and digits only."""
-    return NON_ID_CHARS.sub("", text.lower())
 
 
 def type_name(text: str) -> str:

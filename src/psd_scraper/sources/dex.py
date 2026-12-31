@@ -11,6 +11,11 @@ from dataclasses import dataclass
 # Pokédex tier fields are dropped everywhere: tiers come from teambuilder-tables.js only.
 POKEDEX_TIER_FIELDS = ("tier", "doublesTier", "natDexTier")
 
+# Fields a forme takes from its base species when it leaves them out.
+INHERITED_FIELDS = ("num", "types", "baseStats", "abilities", "heightm", "weightkg")
+
+NON_ID_CHARS = re.compile(r"[^a-z0-9]")
+
 # Last National Dex number of each generation, used when an entry has no "gen" field.
 GENERATION_ENDS = (
     (1, 151),
@@ -206,6 +211,11 @@ def entry_dict(entry: object, entry_id: str) -> dict:
     return entry
 
 
+def to_id(text: str) -> str:
+    """Showdown's toID: lowercase, letters and digits only ("Mr. Mime" -> "mrmime")."""
+    return NON_ID_CHARS.sub("", text.lower())
+
+
 def generation_for(num: int) -> int | None:
     if num <= 0:
         return None
@@ -218,11 +228,39 @@ def generation_for(num: int) -> int | None:
 # ---- parsers -------------------------------------------------------------------------------
 
 
+def with_inherited_fields(data: dict, species_id: str, entry: dict) -> dict:
+    """Fill fields a forme leaves out from its base species, as Showdown's own dex does.
+
+    Cosmetic formes (Burmy-Sandy, Gastrodon-East, ...) are listed with only name, baseSpecies
+    and forme. Returns a merged copy; the input is not modified.
+    """
+    missing = False
+    for key in INHERITED_FIELDS:
+        if key not in entry:
+            missing = True
+    if not missing:
+        return entry
+    base_name = entry.get("baseSpecies")
+    if not isinstance(base_name, str):
+        return entry
+    base = data.get(to_id(base_name))
+    if not isinstance(base, dict):
+        raise ValueError(f"{species_id}: base species {base_name!r} not found")
+    merged = dict(entry)
+    for key in INHERITED_FIELDS:
+        if key not in merged and key in base:
+            merged[key] = base[key]
+    return merged
+
+
 def parse_pokedex(data: dict) -> PokedexData:
+    """Species rows plus their ability slots. `raw_json` is the entry as Showdown sent it, minus
+    the tier fields: values inherited from a base species are not copied into it."""
     species: list[SpeciesRow] = []
     abilities: list[SpeciesAbilityRow] = []
     for species_id, raw_entry in require_dict(data, "pokedex").items():
-        entry = entry_dict(raw_entry, species_id)
+        original = entry_dict(raw_entry, species_id)
+        entry = with_inherited_fields(data, species_id, original)
         num = require(entry, "num", int, species_id)
         types = require(entry, "types", list, species_id)
         if len(types) == 0 or len(types) > 2:
@@ -236,7 +274,7 @@ def parse_pokedex(data: dict) -> PokedexData:
             gen = generation_for(num)
 
         kept = {}
-        for key, value in entry.items():
+        for key, value in original.items():
             if key not in POKEDEX_TIER_FIELDS:
                 kept[key] = value
 

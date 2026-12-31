@@ -142,7 +142,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `sources/dex_update.py`
   - Tests: `tests/sources/test_update_dex.py` (MockTransport serving the fixtures, temp db): `test_first_run_loads_all_datasets`, `test_second_run_304_reports_unchanged_and_writes_nothing`, `test_changed_file_updates_in_place`, `test_changed_teambuilder_file_records_tier_change`, `test_one_dataset_failing_does_not_stop_others`, `test_records_dex_sources_row`, `test_only_subset_of_datasets`
   - Done: those tests pass.
-- [ ] 11. **CLI.**
+- [x] 11. **CLI.**
+  - *Note:* the live run found 37 cosmetic formes (e.g. `burmysandy`) listed without `num`/`types`/`baseStats`; `parse_pokedex` now fills missing fields from the base species (`test_cosmetic_forme_inherits_from_base_species`), and `to_id` moved to `sources/dex.py`. `dex tier-changes` hides each section's first-load baseline unless `--all`, and takes `--species` (via new `first_load_times` in `storage/tiers.py`). Live result: 1519 species, 954 moves, 593 items, 322 abilities, 321,871 learnset rows, 2567 aliases, 25,421 tiers in 21 sections; second run all `unchanged`, 0 tier changes.
   - Files: `src/psd_scraper/__main__.py`, `src/psd_scraper/cli.py`
   - Tests: `tests/test_cli.py`: `test_dex_update_prints_per_dataset_lines`, `test_dex_update_prints_tier_change_count`, `test_exit_code_1_on_failure`, `test_only_flag_validates_names`, `test_data_dir_flag`, `test_tier_changes_lists_rows`, `test_tier_changes_since_and_section_filters`; plus `tests/sources/test_dex_live.py::test_live_update` (marked `network`)
   - Done: the tests pass, and a manual `.venv\Scripts\python.exe -m pytest -m network tests/sources/test_dex_live.py` loads:

@@ -150,6 +150,16 @@ def get_tiers(conn: sqlite3.Connection, species_id: str) -> dict[str, str]:
     return result
 
 
+def first_load_times(conn: sqlite3.Connection) -> dict[str, str]:
+    """Return {section: observed_at of its first load}. History rows from that load are the
+    baseline (first sightings), not changes."""
+    result = {}
+    query = "SELECT section, MIN(observed_at) AS first FROM tier_history GROUP BY section"
+    for row in conn.execute(query):
+        result[row["section"]] = row["first"]
+    return result
+
+
 def get_tier_history(
     conn: sqlite3.Connection,
     species_id: str | None = None,

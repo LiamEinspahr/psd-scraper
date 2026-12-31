@@ -102,6 +102,41 @@ def test_species_abilities_slots() -> None:
     assert ("missingno", "0") not in abilities
 
 
+def test_cosmetic_forme_inherits_from_base_species() -> None:
+    # Live data lists cosmetic formes with only name/baseSpecies/forme (e.g. Burmy-Sandy).
+    pokedex = load_json("pokedex.json")
+    pokedex["pikachuworld"] = {
+        "isCosmeticForme": True,
+        "name": "Pikachu-World",
+        "baseSpecies": "Pikachu",
+        "forme": "World",
+        "color": "Yellow",
+    }
+    data = parse_pokedex(pokedex)
+    forme = None
+    for row in data.species:
+        if row.id == "pikachuworld":
+            forme = row
+    assert forme is not None
+    assert forme.num == 25
+    assert forme.type1 == "Electric"
+    assert forme.spe == 90
+    assert forme.weight_kg == 6.0
+    assert forme.gen == 1
+    assert forme.base_species == "Pikachu"
+    assert forme.forme == "World"
+    assert json.loads(forme.raw_json) == pokedex["pikachuworld"]
+    slots = {}
+    for ability in data.abilities:
+        if ability.species_id == "pikachuworld":
+            slots[ability.slot] = ability.ability_name
+    assert slots == {"0": "Static", "H": "Lightning Rod"}
+
+    del pokedex["pikachu"]
+    with pytest.raises(ValueError):
+        parse_pokedex(pokedex)
+
+
 def test_species_raw_json_has_no_tier_fields() -> None:
     source = load_json("pokedex.json")
     assert source["garchomp"]["tier"] == "UUBL"
