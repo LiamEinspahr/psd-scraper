@@ -10,8 +10,6 @@ SQL is written out per table (no string-built statements).
 
 import re
 import sqlite3
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from psd_scraper.sources.dex import (
     AbilityRow,
@@ -23,18 +21,9 @@ from psd_scraper.sources.dex import (
     SpeciesRow,
     TypechartData,
 )
-from psd_scraper.storage.db import transaction
+from psd_scraper.storage.db import ensure_transaction
 
 NON_ID_CHARS = re.compile(r"[^a-z0-9]")
-
-
-@contextmanager
-def ensure_transaction(conn: sqlite3.Connection) -> Iterator[None]:
-    if conn.in_transaction:
-        yield
-    else:
-        with transaction(conn):
-            yield
 
 
 def to_id(text: str) -> str:

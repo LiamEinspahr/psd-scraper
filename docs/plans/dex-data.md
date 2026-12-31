@@ -130,7 +130,8 @@ client (rate limit, User-Agent, retry, on-disk cache) and the SQLite connection 
   - Files: `storage/dex.py`
   - Tests: `tests/storage/test_dex_storage.py`: `test_save_species_then_get_species`, `test_resave_updates_rows_in_place`, `test_resave_deletes_removed_ids`, `test_get_learnset_all_gens`, `test_get_learnset_filtered_by_gen`, `test_standard_only_filters_nonstandard`, `test_get_type_multiplier`, `test_type_immunity_saved`, `test_resolve_alias_hit_and_miss`, `test_get_unknown_returns_none`
   - Done: those tests pass.
-- [ ] 9. **Tier tracking: parser + change detection.**
+- [x] 9. **Tier tracking: parser + change detection.**
+  - *Note:* `parse_tiers` returns `TierParseResult(tiers, errors)`; `save_tiers` only diffs the sections it is given, so a section that failed to parse keeps its stored tiers (added `test_sections_not_given_are_left_alone`). `ensure_transaction` moved from `storage/dex.py` to `storage/db.py` so both modules share it.
   - Files: `sources/tiers.py`, `storage/tiers.py`
   - Tests:
     - `tests/sources/test_tiers_parser.py`: `test_gen9_singles_from_top_level`, `test_section_uses_override_tier`, `test_vgc_uses_list_headers`, `test_vgc_unlisted_species_absent`, `test_champions_sections_present`, `test_missing_section_reported`, `test_only_configured_sections_returned`

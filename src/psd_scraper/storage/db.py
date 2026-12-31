@@ -45,6 +45,16 @@ def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
     conn.execute("COMMIT")
 
 
+@contextmanager
+def ensure_transaction(conn: sqlite3.Connection) -> Iterator[None]:
+    """Join the caller's open transaction, or run the block in a new one."""
+    if conn.in_transaction:
+        yield
+    else:
+        with transaction(conn):
+            yield
+
+
 def current_version(conn: sqlite3.Connection) -> int:
     conn.execute(SCHEMA_VERSION_TABLE)
     row = conn.execute("SELECT MAX(version) FROM schema_version").fetchone()
